@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivalia – Espace commercial</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Barre latérale -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">✈️</span>
+        <div>
+          <strong>Trivalia</strong>
+          <small>Espace commercial</small>
+        </div>
+      </div>
+
+      <nav class="menu" id="menu">
+        <button class="active" data-view="accueil">🏠 Accueil</button>
+        <button data-view="clients">👤 Clients</button>
+        <button data-view="factures">🧾 Factures</button>
+        <button data-view="commandes">📦 Commandes</button>
+        <button data-view="voyages">🗺️ Voyages</button>
+      </nav>
+
+      <div class="user">
+        <div class="avatar">C</div>
+        <div>
+          <strong>Commercial</strong>
+          <small>Connecté</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main">
+      <header class="topbar">
+        <h1 id="title">Accueil</h1>
+        <input type="search" id="search" placeholder="🔍 Rechercher…" autocomplete="off">
+      </header>
+
+      <section class="content" id="content"></section>
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
