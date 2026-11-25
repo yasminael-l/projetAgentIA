@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Ouvrir Trivalia (WAMP)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost/SI/public/"
+    }
+  ]
+}

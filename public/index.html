@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivalia – Espace commercial</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Écran de connexion (affiché tant que personne n'est connecté) -->
+  <div class="login-view" id="loginView">
+    <main class="login-card">
+      <div class="login-brand">
+        <span class="brand-icon">✈️</span>
+        <div>
+          <strong>Trivalia</strong>
+          <small>Espace commercial</small>
+        </div>
+      </div>
+
+      <h1>Connexion</h1>
+      <p class="login-help">Connecte-toi avec ton compte d'employé Trivalia.</p>
+
+      <form id="loginForm" autocomplete="on">
+        <label for="login">Identifiant</label>
+        <input type="text" id="login" name="login" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. slaurent">
+
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+
+        <p class="login-error" id="loginError" role="alert" hidden></p>
+        <button type="submit" class="btn-primary" id="loginSubmit">Se connecter</button>
+      </form>
+
+      <p class="login-note">🤖 Cette application utilise une intelligence artificielle d'aide à la recherche. Les décisions finales sont prises par un commercial.</p>
+    </main>
+  </div>
+
+  <!-- Application (affichée après connexion) -->
+  <div class="app" id="app" hidden>
+
+    <!-- Barre latérale -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">✈️</span>
+        <div>
+          <strong>Trivalia</strong>
+          <small>Espace commercial</small>
+        </div>
+      </div>
+
+      <nav class="menu" id="menu">
+        <button class="active" data-view="accueil">🏠 Accueil</button>
+        <button data-view="clients">👤 Clients</button>
+        <button data-view="factures">🧾 Factures</button>
+        <button data-view="commandes">📦 Commandes</button>
+        <button data-view="voyages">🗺️ Voyages</button>
+      </nav>
+
+      <div class="user">
+        <div class="avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <strong id="userName">…</strong>
+          <small id="userRole"></small>
+        </div>
+        <button class="logout" id="logout" title="Se déconnecter" aria-label="Se déconnecter">⎋</button>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main">
+      <header class="topbar">
+        <h1 id="title">Accueil</h1>
+        <input type="search" id="search" placeholder="🔍 Rechercher…" autocomplete="off">
+      </header>
+
+      <section class="content" id="content"></section>
+    </main>
+
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
