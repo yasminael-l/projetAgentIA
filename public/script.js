@@ -1,11 +1,11 @@
-let USER = null;      
+let USER = null;
 let COMPTE = null;
 let CLIENTS = [];
 let FACTURES = [];
 let COMMANDES = [];
 let VOYAGES = [];
-let EMPLOYES = [];   
-let EDIT_VOYAGE = null; 
+let EMPLOYES = [];
+let EDIT_VOYAGE = null;
 
 const STATUT_FACTURE  = { payee: "Payée", en_attente: "En attente" };
 const TYPE_FACTURE    = { acompte: "Acompte", solde: "Solde", frais_annulation: "Frais d'annulation" };
@@ -18,8 +18,8 @@ const ROLES = {
 const CATEGORIES_ANNULATION = ["Flexible", "Standard", "Strict"];
 
 const ROLES_VALIDATION = ["responsable_commercial", "directeur"];
-const peutValider = () => USER && ROLES_VALIDATION.includes(USER.role);   
-const estDirecteur = () => USER && USER.role === "directeur";           
+const peutValider = () => USER && ROLES_VALIDATION.includes(USER.role);
+const estDirecteur = () => USER && USER.role === "directeur";
 
 function showLogin() {
   USER = null;
@@ -178,8 +178,6 @@ async function runAction(path, body, okMessage) {
 }
 
 // ---------- Boutons d'action ----------
-// Commandes : confirmer / annuler une commande en attente (responsable, directeur),
-// annuler une commande déjà confirmée (directeur uniquement)
 function actionsCommande(r) {
   const buttons = [];
   if (peutValider() && r.statutCode === "en_attente") {
@@ -191,7 +189,6 @@ function actionsCommande(r) {
   return buttons.length ? `<div class="actions">${buttons.join("")}</div>` : `<span class="muted">—</span>`;
 }
 
-// Voyages : modifier / retirer du catalogue / remettre au catalogue
 function actionsVoyage(r) {
   const b = [`<button class="btn-action neutral" data-voy="modifier" data-id="${r.id}">Modifier</button>`];
   b.push(r.actif
@@ -200,7 +197,6 @@ function actionsVoyage(r) {
   return `<div class="actions">${b.join("")}</div>`;
 }
 
-// Employés : changer le rôle (liste déroulante), désactiver / réactiver, nouveau mot de passe
 function selectRole(r) {
   const opts = Object.entries(ROLES).map(([v, l]) =>
     `<option value="${v}"${v === r.role ? " selected" : ""}>${esc(l)}</option>`).join("");
@@ -235,7 +231,6 @@ function voyageForm() {
         <button class="btn-primary small" type="submit">${v ? "Enregistrer" : "Ajouter"}</button>
         ${v ? `<button type="button" class="btn-action neutral" data-voy="annuler-edition">Annuler</button>` : ""}
       </form>
-      <p class="note">Les conditions d'annulation sont déduites de la catégorie. La destination ne peut pas être modifiée : pour changer de destination, retire ce voyage du catalogue et ajoutes-en un nouveau. Un voyage retiré n'est pas supprimé : l'historique des commandes est conservé.</p>
     </div>`;
 }
 
@@ -277,7 +272,6 @@ function commandeForm() {
         <span class="note" id="commandeTotal">Total : —</span>
         <button class="btn-primary small" type="submit">Créer la commande</button>
       </form>
-      <p class="note">La commande est créée « en attente » avec sa facture d'acompte (30 %). Un responsable commercial ou le directeur doit ensuite la confirmer. Seuls les clients ayant donné leur consentement RGPD sont proposés.</p>
     </div>`;
 }
 
@@ -330,7 +324,6 @@ const COLS = {
     { label: "Statut", render: r => badge(r.statut) },
     { label: "Actions", render: actionsCommande },
   ],
-  // Version courte pour l'accueil (sans actions)
   commandesAccueil: [
     { label: "N°", key: "num" },
     { label: "Date", key: "date" },
@@ -344,7 +337,7 @@ const COLS = {
     { label: "Durée", key: "duree" },
     { label: "Prix par personne", render: r => eur(r.prix) },
     { label: "Description", render: r => `<span class="cell-text">${esc(r.description || "—")}</span>` },
-    { label: "Annulation", render: r => `<strong>${esc(r.annulation)}</strong><br><small class="cell-text">${esc(r.conditions)}</small>` },
+    { label: "Annulation", render: r => `<strong>${esc(r.annulation)}</strong>` },
     { label: "Mis à jour", key: "maj" },
   ],
   voyagesGestion: [
@@ -353,7 +346,7 @@ const COLS = {
     { label: "Durée", key: "duree" },
     { label: "Prix par personne", render: r => eur(r.prix) },
     { label: "Description", render: r => `<span class="cell-text">${esc(r.description || "—")}</span>` },
-    { label: "Annulation", render: r => `<strong>${esc(r.annulation)}</strong><br><small class="cell-text">${esc(r.conditions)}</small>` },
+    { label: "Annulation", render: r => `<strong>${esc(r.annulation)}</strong>` },
     { label: "Mis à jour", key: "maj" },
     { label: "Statut", render: r => badgeActif(r.actif, "Au catalogue", "Retiré") },
     { label: "Actions", render: actionsVoyage },
@@ -381,7 +374,7 @@ const FILTERS = {
     catalogue: { label: "Voyages au catalogue", test: v => v.actif },
   },
 };
-let ACTIVE_FILTER = null;   // ex. "avalider" (valable pour la vue courante)
+let ACTIVE_FILTER = null;
 
 function rowsFor(view, rows) {
   const f = ACTIVE_FILTER && FILTERS[view] && FILTERS[view][ACTIVE_FILTER];
@@ -471,7 +464,6 @@ function showError(err) {
   contentEl.innerHTML = `<p class="empty error">Impossible de récupérer les données (${esc(err.message)}). Vérifie que WampServer est démarré (icône verte), que la base « trivalia » existe, que les scripts SQL ont été exécutés et que api/config.php est correct.</p>`;
 }
 
-// Recharge les données depuis la base à chaque changement de page
 async function navigate(view, filter = null) {
   ACTIVE_FILTER = filter;
   if (view === "employes" && !estDirecteur()) view = "accueil";
@@ -602,7 +594,7 @@ contentEl.addEventListener("change", async e => {
   if (!emp) return;
 
   if (!confirm(`Changer le rôle de ${emp.nom} : ${ROLES[emp.role]} → ${ROLES[sel.value]} ?`)) {
-    render();   // remet la liste déroulante sur l'ancien rôle
+    render();
     return;
   }
   const ok = await runAction("employe_modifier", { id_employe: id, role: sel.value }, `Rôle de ${emp.nom} modifié.`);
@@ -628,7 +620,6 @@ document.getElementById("logout").addEventListener("click", async () => {
   showLogin();
 });
 
-
 const loginForm = document.getElementById("loginForm");
 const loginErrorEl = document.getElementById("loginError");
 const loginSubmitEl = document.getElementById("loginSubmit");
@@ -638,13 +629,11 @@ function setLoginError(msg) {
   loginErrorEl.hidden = !msg;
 }
 
-// Affiche l'application pour l'utilisateur connecté
 function enterApp(user) {
   USER = user;
   document.getElementById("userName").textContent = `${user.prenom} ${user.nom}`;
   document.getElementById("userRole").textContent = ROLES[user.role] || user.role;
   document.getElementById("userAvatar").textContent = (user.prenom[0] || "?").toUpperCase();
-  // Menu « Employés » : créé ici si absent de la page, visible uniquement pour le directeur
   let menuEmployes = document.getElementById("menuEmployes");
   if (!menuEmployes) {
     menuEmployes = document.createElement("button");
@@ -702,10 +691,9 @@ loginForm.addEventListener("submit", async e => {
   }
 });
 
-// ---------- Démarrage : déjà connecté ? sinon écran de connexion ----------
 async function init() {
   try {
-    enterApp(await api("login"));      // GET login.php = utilisateur de la session en cours
+    enterApp(await api("login"));
   } catch (err) {
     showLogin();
     if (err.message !== "Session expirée") {
