@@ -1,8 +1,8 @@
 <?php
-// Confirme ou annule une commande. Réservé au responsable commercial et au directeur.
+
 require __DIR__ . '/db.php';
 
-$user = require_role(ROLES_VALIDATION);   
+$user = require_role(ROLES_VALIDATION, 'Seuls le responsable commercial et le directeur peuvent confirmer ou annuler une commande');
 $in   = read_json_body();
 
 $id     = (int)($in['id_commande'] ?? 0);
@@ -12,10 +12,10 @@ if ($id <= 0 || !in_array($statut, ['confirmee', 'annulee'], true)) {
     json_exit(400, ['error' => 'Requête invalide']);
 }
 
-// Changements de statut autorisés : statut actuel => nouveaux statuts possibles
+// statut actuel => nouveau statut => rôles autorisés
 $transitions = [
-    'en_attente' => ['confirmee', 'annulee'],
-    'confirmee'  => ['annulee'],
+    'en_attente' => ['confirmee' => ROLES_VALIDATION, 'annulee' => ROLES_VALIDATION],
+    'confirmee'  => ['annulee'   => [ROLE_DIRECTEUR]],
 ];
 
 try {
@@ -30,16 +30,21 @@ try {
         json_exit(404, ['error' => 'Commande introuvable']);
     }
     $actuel = $row['statut'];
-    if (!in_array($statut, $transitions[$actuel] ?? [], true)) {
+
+    $autorises = $transitions[$actuel][$statut] ?? null;
+    if ($autorises === null) {
         json_exit(409, ['error' => "Impossible de passer cette commande de « $actuel » à « $statut »"]);
     }
+    if (!in_array($user['role'], $autorises, true)) {
+        json_exit(403, ['error' => 'Seul le directeur peut annuler une commande déjà confirmée']);
+    }
 
-    // "AND statut = ?" évite d'écraser un changement fait entre-temps par quelqu'un d'autre
+    $uid  = $user['id'];
     $stmt = $db->prepare(
         'UPDATE commandes SET statut = ?, id_validateur = ?, date_validation = CURRENT_DATE()
          WHERE id_commande = ? AND statut = ?'
     );
-    $stmt->bind_param('siis', $statut, $user['id'], $id, $actuel);
+    $stmt->bind_param('siis', $statut, $uid, $id, $actuel);
     $stmt->execute();
 
     if ($stmt->affected_rows !== 1) {
@@ -49,7 +54,6 @@ try {
 
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
-    
     if ($e->getCode() === 1644) {
         json_exit(403, ['error' => $e->getMessage()]);
     }

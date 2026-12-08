@@ -8,7 +8,6 @@
 </head>
 <body>
 
-  <!-- Écran de connexion (affiché tant que personne n'est connecté) -->
   <div class="login-view" id="loginView">
     <main class="login-card">
       <div class="login-brand">
@@ -20,11 +19,11 @@
       </div>
 
       <h1>Connexion</h1>
-      <p class="login-help">Connecte-toi avec ton compte d'employé Trivalia.</p>
+     
 
       <form id="loginForm" autocomplete="on">
         <label for="login">Identifiant</label>
-        <input type="text" id="login" name="login" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. slaurent">
+        <input type="text" id="login" name="login" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. pmartin">
 
         <label for="password">Mot de passe</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
@@ -33,11 +32,10 @@
         <button type="submit" class="btn-primary" id="loginSubmit">Se connecter</button>
       </form>
 
-      <p class="login-note">🤖 Cette application utilise une intelligence artificielle d'aide à la recherche. Les décisions finales sont prises par un commercial.</p>
     </main>
   </div>
 
-  <!-- Application (affichée après connexion) -->
+
   <div class="app" id="app" hidden>
 
     <!-- Barre latérale -->
@@ -56,6 +54,7 @@
         <button data-view="factures">🧾 Factures</button>
         <button data-view="commandes">📦 Commandes</button>
         <button data-view="voyages">🗺️ Voyages</button>
+        <button data-view="employes" id="menuEmployes" hidden>👥 Employés</button>
       </nav>
 
       <div class="user">
@@ -68,7 +67,7 @@
       </div>
     </aside>
 
-    <!-- Contenu principal -->
+   
     <main class="main">
       <header class="topbar">
         <h1 id="title">Accueil</h1>
