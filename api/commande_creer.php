@@ -1,7 +1,5 @@
 <?php
-// Crée une commande EN ATTENTE (tout employé connecté). Elle devra ensuite être confirmée
-// par un responsable commercial ou le directeur. Le montant est calculé ici (jamais envoyé par le navigateur).
-// Une facture d'acompte (30 %) est émise en même temps, comme dans les règles de réservation.
+ 
 require __DIR__ . '/db.php';
 
 $user = require_login();

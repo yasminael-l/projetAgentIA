@@ -121,7 +121,6 @@ async function loadData() {
   }));
 }
 
-// ---------- Outils ----------
 const eur = n => n.toLocaleString("fr-FR") + " €";
 
 // Protège l'affichage : les données de la base ne sont jamais interprétées comme du HTML
@@ -177,7 +176,6 @@ async function runAction(path, body, okMessage) {
   }
 }
 
-// ---------- Boutons d'action ----------
 function actionsCommande(r) {
   const buttons = [];
   if (peutValider() && r.statutCode === "en_attente") {
@@ -213,7 +211,6 @@ function actionsEmploye(r) {
   return `<div class="actions">${b.join("")}</div>`;
 }
 
-// ---------- Formulaires ----------
 function voyageForm() {
   const v = EDIT_VOYAGE !== null ? VOYAGES.find(x => x.id === EDIT_VOYAGE) : null;
   const cats = CATEGORIES_ANNULATION.map(c =>
@@ -292,7 +289,6 @@ function employeForm() {
     </div>`;
 }
 
-// ---------- Colonnes ----------
 const COLS = {
   clients: [
     { label: "N°", key: "id" },
@@ -361,7 +357,6 @@ const COLS = {
   ],
 };
 
-// ---------- Filtres (cartes cliquables de l'accueil) ----------
 const FILTERS = {
   commandes: {
     encours:  { label: "Commandes en cours",  test: c => c.statutCode === "en_attente" || c.statutCode === "confirmee" },
@@ -393,7 +388,6 @@ function statCard(icon, value, label, view, filter) {
     <div class="icon">${icon}</div><div class="value">${value}</div><div class="label">${label}</div></button>`;
 }
 
-// ---------- Vues ----------
 const VIEWS = {
   accueil: query => {
     const enAttente = FACTURES.filter(FILTERS.factures.attente.test).length;
@@ -439,7 +433,6 @@ const TITLES = {
   compte: "Mon compte",
 };
 
-// ---------- Navigation ----------
 const contentEl = document.getElementById("content");
 const titleEl = document.getElementById("title");
 const searchEl = document.getElementById("search");
@@ -512,7 +505,6 @@ contentEl.addEventListener("click", async e => {
   if (!ok) btn.disabled = false;
 });
 
-// ---------- Actions : catalogue de voyages ----------
 contentEl.addEventListener("click", async e => {
   const btn = e.target.closest("[data-voy]");
   if (!btn) return;
@@ -704,7 +696,6 @@ async function init() {
 
 init();
 
-// ---------- Création d'une commande (tous les employés) ----------
 function majTotalCommande(f) {
   const opt = f.id_voyage.selectedOptions[0];
   const prix = opt ? Number(opt.dataset.prix) : NaN;
@@ -726,7 +717,6 @@ contentEl.addEventListener("submit", async e => {
   }, r => `Commande créée (${eur(r.montant_total)}), facture d'acompte ${r.facture} émise. En attente de confirmation.`);
 });
 
-// ---------- Mon compte : changer son propre mot de passe ----------
 contentEl.addEventListener("submit", async e => {
   if (e.target.id !== "compteForm") return;
   e.preventDefault();
